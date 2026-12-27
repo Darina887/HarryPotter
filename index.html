@@ -96,7 +96,7 @@
           'Prefer': 'return=minimal'
         },
         body: JSON.stringify({
-          telegram_user_id: String(telegramUser.id),
+          telegram_user_id: telegramUser.id,
           start_param: taggedStartParam
         }),
         keepalive: true
