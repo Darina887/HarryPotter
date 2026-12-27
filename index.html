@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#10130f" />
+  <title>Письмо из Хогвартса</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+    :root{--gold:#d7b76d;--cream:#f1e4c5;--ink:#292319;--night:#10130f;--wine:#702d32}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;color:var(--cream);font-family:Manrope,Arial,sans-serif;background:radial-gradient(ellipse at 50% 20%,#293629 0,#172119 40%,#0c100d 100%);overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.17;background-image:radial-gradient(#e6d4a3 0.7px,transparent .7px);background-size:27px 27px}
+    .app{width:min(100%,560px);min-height:100vh;margin:auto;padding:28px 22px 34px;display:flex;flex-direction:column;align-items:center;position:relative}
+    .topline{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#c5b17d;text-align:center;margin:5px 0 14px}
+    h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(38px,10vw,56px);font-weight:600;line-height:.95;text-align:center;margin:0;color:#f1dfb5;text-shadow:0 3px 20px #0008}
+    .subtitle{font-family:'Cormorant Garamond',Georgia,serif;font-size:19px;color:#c8bd9e;text-align:center;margin:12px 0 24px}
+    .scene{width:100%;min-height:365px;display:flex;align-items:center;justify-content:center;perspective:1000px;position:relative}
+    .glow{position:absolute;width:260px;height:260px;border-radius:50%;background:#d6b66b18;filter:blur(38px)}
+    .envelope-wrap{position:relative;width:min(88vw,390px);height:270px;cursor:pointer;outline:none;filter:drop-shadow(0 22px 25px #0009);transition:transform .3s}
+    .envelope-wrap:hover{transform:translateY(-5px)}
+    .envelope{position:absolute;inset:35px 0 0;background:linear-gradient(145deg,#d8c69d,#b9a477);border-radius:5px;overflow:hidden;border:1px solid #eadbb7}
+    .envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 49.7%,#8e7950 50%,transparent 50.5%),linear-gradient(225deg,transparent 49.7%,#8e7950 50%,transparent 50.5%);opacity:.45}
+    .flap{position:absolute;top:35px;left:0;width:100%;height:145px;background:linear-gradient(160deg,#e5d5af,#c9b58a);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;z-index:4;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .5s .35s;backface-visibility:hidden;border-top:1px solid #f0e2c1}
+    .letter{position:absolute;left:7%;width:86%;height:220px;top:52px;background:linear-gradient(135deg,#f4e9cb,#dfcda5);color:var(--ink);padding:24px 20px;text-align:center;z-index:2;transform:translateY(0);transition:transform 1s .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 4px 12px #33240e55}
+    .letter .crest{font-size:24px;color:#775a2b;margin-bottom:6px}.letter .letter-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;font-weight:700}.letter .letter-small{font-family:'Cormorant Garamond',Georgia,serif;font-size:15px;margin-top:7px;line-height:1.35}
+    .seal{position:absolute;z-index:6;left:50%;top:145px;transform:translateX(-50%);width:65px;height:65px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#a94b47,#72252b 65%,#4c171d);box-shadow:0 4px 9px #24100f99,inset 0 2px 5px #e58a7277;border:2px solid #9c4d43;display:grid;place-items:center;color:#e6c985;font-family:Georgia,serif;font-size:27px;transition:opacity .3s,transform .5s;}
+    .opened .flap{transform:rotateX(180deg);opacity:0}.opened .letter{transform:translateY(-100px);z-index:5}.opened .seal{opacity:0;transform:translateX(-50%) scale(.3) rotate(25deg)}
+    .hint{position:absolute;bottom:4px;left:0;right:0;text-align:center;color:#c9bd9c;font-size:12px;letter-spacing:.08em}
+    .btn{border:1px solid #b99a5c;background:linear-gradient(135deg,#b28c4b,#87652f);color:#fff6df;padding:15px 24px;border-radius:3px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:12px;box-shadow:0 7px 20px #0005;cursor:pointer;transition:.2s}
+    .btn:active{transform:translateY(2px)}.btn.secondary{background:transparent;border-color:#8b805f;color:#e5d6b2;box-shadow:none}
+    .prediction{display:none;width:100%;background:linear-gradient(135deg,#f0e3c3,#d9c69b);color:#33291d;padding:28px 25px 24px;border:1px solid #f5e8c8;box-shadow:0 18px 45px #0008;position:relative;text-align:center;animation:appear .8s both}
+    .prediction:before{content:"";position:absolute;inset:8px;border:1px solid #a58a56;pointer-events:none}
+    .prediction .eyebrow{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#806536}.prediction h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;margin:12px 0 10px;color:#49351e}.prediction p{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;line-height:1.28;margin:0 auto 18px;max-width:410px}.prediction .star{font-size:19px;color:#92713a;margin-bottom:12px}
+    .actions{display:none;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:17px;width:100%}.actions .btn{flex:1;min-width:145px;padding:13px 12px;font-size:10px}
+    .foot{margin-top:auto;padding-top:28px;color:#8e927d;font-size:10px;letter-spacing:.13em;text-align:center;text-transform:uppercase}
+    .hidden{display:none!important}
+    @keyframes appear{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(max-width:380px){.app{padding:22px 16px}.scene{min-height:330px}.envelope-wrap{height:245px}.prediction{padding:24px 18px}.prediction p{font-size:22px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topline">Hogwarts School of Witchcraft and Wizardry</div>
+    <h1>Письмо из<br>Хогвартса</h1>
+    <div class="subtitle">Узнай, что приготовила для тебя судьба</div>
+    <section class="scene" id="scene" aria-label="Запечатанное письмо">
+      <div class="glow"></div>
+      <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Вскрыть письмо">
+        <div class="envelope"></div>
+        <div class="letter"><div class="crest">✦</div><div class="letter-title">Hogwarts</div><div class="letter-small">Школа чародейства и волшебства<br><i>Послание адресату</i></div></div>
+        <div class="flap"></div><div class="seal">H</div>
+      </div>
+      <div class="hint" id="hint">Нажми на письмо, чтобы вскрыть его</div>
+    </section>
+    <button class="btn" id="openBtn">Вскрыть письмо</button>
+    <section class="prediction" id="prediction" aria-live="polite">
+      <div class="eyebrow">Твоё предсказание</div><div class="star">✧ ✦ ✧</div>
+      <h2>Послание судьбы</h2><p id="predictionText"></p>
+      <div class="star">✧</div>
+      <div class="eyebrow">Даже маленькое волшебство меняет всё</div>
+    </section>
+    <div class="actions" id="actions">
+      <button class="btn" id="againBtn">Ещё одно письмо</button>
+      <button class="btn secondary" id="shareBtn">Поделиться</button>
+      <button class="btn secondary" id="copyBtn">Скопировать</button>
+    </div>
+    <div class="foot">✦ The future is written in unexpected ways ✦</div>
+  </main>
+<script>
+(() => {
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor?.('#10130f'); tg.setBackgroundColor?.('#10130f'); }
+  // Статистика посещений: запись одного запуска Telegram Mini App в Supabase.
+  // Publishable key предназначен для публичного клиентского кода; доступ ограничивается RLS.
+  const SUPABASE_URL = 'https://zqhahefvuvvajoxjgunx.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_7FZEN_JxeViixF80ccb_Eg_zHQ576PN';
+
+  async function trackMiniAppVisit() {
+    // Учитываем открытия, совершённые внутри Telegram.
+    const telegramUser = tg?.initDataUnsafe?.user;
+    if (!telegramUser?.id) return;
+
+    const telegramStartParam = tg?.initDataUnsafe?.start_param || '';
+    const taggedStartParam = telegramStartParam
+      ? `hogwarts_letter:${telegramStartParam}`
+      : 'hogwarts_letter';
+
+    try {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/app_launches`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          telegram_user_id: String(telegramUser.id),
+          start_param: taggedStartParam
+        }),
+        keepalive: true
+      });
+
+      if (!response.ok) {
+        const details = await response.text().catch(() => '');
+        console.warn('Не удалось записать посещение в статистику:', response.status, details);
+      }
+    } catch (error) {
+      console.warn('Ошибка подключения статистики посещений:', error);
+    }
+  }
+
+  // Запускаем запись после инициализации Telegram Web App.
+  trackMiniAppVisit();
+
+  const predictions = [
+    'Нельзя цепляться за мечты и сны, забывая о настоящем, забывая о своей жизни.',
+    'Правда - это прекраснейшая, но одновременно и опаснейшая вещь. А потому к ней надо подходить с превеликой осторожностью.',
+    'Необходима большая смелость, чтобы противостоять врагам, но гораздо большая, чтобы пойти наперекор друзьям.',
+    'Добра и зла не существует - есть только сила, есть только власть, и есть те, кто слишком слаб, чтобы стремиться к ней...',
+    'Человека определяют не заложенные в нём качества, а лишь его выбор.',
+    'Беда в том, что люди всегда хотят именно то, что для них наиболее губительно.',
+    'Они что угодно стерпят, лишь бы не замечать магии, даже если она творится у них под носом.',
+    'Кто не любит работать, но любит брать, дорого платит - и это надо знать.',
+    'Если вы спросите меня, я вам отвечу, что лучшие учителя для вас — это тяжелая работа и боль…'
+  ];
+  const envelope = document.getElementById('envelope');
+  const scene = document.getElementById('scene');
+  const openBtn = document.getElementById('openBtn');
+  const hint = document.getElementById('hint');
+  const prediction = document.getElementById('prediction');
+  const predictionText = document.getElementById('predictionText');
+  const actions = document.getElementById('actions');
+  let current = '';
+  function openLetter(){
+    if (envelope.classList.contains('opened')) return;
+    envelope.classList.add('opened'); openBtn.classList.add('hidden'); hint.classList.add('hidden');
+    tg?.HapticFeedback?.impactOccurred('medium');
+    setTimeout(() => {
+      current = predictions[Math.floor(Math.random()*predictions.length)];
+      predictionText.textContent = '«' + current + '»';
+      prediction.style.display = 'block'; actions.style.display = 'flex';
+      prediction.scrollIntoView({behavior:'smooth',block:'center'});
+      tg?.HapticFeedback?.notificationOccurred('success');
+    }, 950);
+  }
+  function reset(){
+    prediction.style.display='none'; actions.style.display='none'; envelope.classList.remove('opened');
+    hint.classList.remove('hidden'); openBtn.classList.remove('hidden'); scene.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  envelope.addEventListener('click',openLetter); envelope.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLetter();}});
+  openBtn.addEventListener('click',openLetter); document.getElementById('againBtn').addEventListener('click',reset);
+  document.getElementById('copyBtn').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText('Моё предсказание из Хогвартса: «'+current+'»'); if(tg?.showAlert)tg.showAlert('Предсказание скопировано!'); else alert('Предсказание скопировано!');}
+    catch(e){if(tg?.showAlert)tg.showAlert('Не удалось скопировать.');}
+  });
+  document.getElementById('shareBtn').addEventListener('click',()=>{
+    const text='Моё предсказание из Хогвартса: «'+current+'»';
+    const url='https://t.me/share/url?url='+encodeURIComponent('')+'&text='+encodeURIComponent(text);
+    if(tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url,'_blank');
+  });
+})();
+</script>
+</body>
+</html>
